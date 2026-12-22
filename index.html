@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Health Navigator | 本地医疗指南</title>
+  <style>
+    :root {
+      --primary: #0f5c6e;
+      --primary-light: #e6f2f5;
+      --text: #1f2933;
+      --muted: #52606d;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #d9e2ec;
+      --badge-er: #b91c1c;
+      --badge-urgent: #b45309;
+      --badge-pharm: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 17px;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .lang-btn {
+      background-color: #ffffff;
+      color: var(--primary);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      background-color: var(--primary-light);
+    }
+
+    main {
+      max-width: 780px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .disclaimer {
+      background-color: #fff8e6;
+      border-left: 5px solid #d97706;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    section {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    section h2 {
+      color: var(--primary);
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .place-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background-color: #fbfdff;
+    }
+
+    .badge {
+      display: inline-block;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .badge-er { background-color: var(--badge-er); }
+    .badge-urgent { background-color: var(--badge-urgent); }
+    .badge-pharm { background-color: var(--badge-pharm); }
+
+    .place-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+    }
+
+    .place-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .checklist {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .checklist li {
+      margin-bottom: 10px;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: background-color 0.15s;
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .checklist input:checked + span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .phrase-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .phrase-item {
+      padding: 12px 14px;
+      border-left: 4px solid var(--primary);
+      background-color: var(--primary-light);
+      border-radius: 6px;
+    }
+
+    .phrase-en {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .phrase-zh {
+      color: var(--primary);
+      margin-top: 2px;
+      font-size: 1.05rem;
+    }
+
+    .print-btn {
+      margin-top: 16px;
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .print-btn:hover {
+      opacity: 0.92;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 24px;
+      padding: 0 16px;
+    }
+
+    @media print {
+      header, .lang-btn, .print-btn {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      section {
+        border: 1px solid #ccc;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <h1 id="site-title">Local Health Navigator</h1>
+      <button class="lang-btn" id="lang-toggle" onclick="toggleLanguage()">中文</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="disclaimer" id="disclaimer-text">
+      <strong>Note:</strong> This site is a student-built community guide for general navigation only. It is not medical advice. In a life-threatening emergency, always call <strong>911</strong>.
+    </div>
+
+    <!-- Section 1: Local Care Directory -->
+    <section>
+      <h2 id="dir-title">Where to Go for Care (West Windsor / Princeton)</h2>
+      <div class="card-grid">
+        <div class="place-card">
+          <span class="badge badge-er" id="badge-er">Emergency Room (ER)</span>
+          <h3>Penn Medicine Princeton Medical Center</h3>
+          <p id="er-desc">Best for: Severe chest pain, trouble breathing, major injuries, or stroke symptoms. Open 24/7.</p>
+          <p><strong>Address:</strong> 1 Plainsboro Rd, Plainsboro, NJ 08536</p>
+        </div>
+
+        <div class="place-card">
+          <span class="badge badge-urgent" id="badge-urgent">Urgent Care</span>
+          <h3 id="urgent-name">Local Urgent Care Clinic (Add Verified Clinic)</h3>
+          <p id="urgent-desc">Best for: Fever, minor cuts, ear infections, or sprains when your regular doctor is closed.</p>
+          <p id="urgent-addr"><strong>Tip:</strong> Verify address &amp; hours before posting live.</p>
+        </div>
+
+        <div class="place-card">
+          <span class="badge badge-pharm" id="badge-pharm">Pharmacy</span>
+          <h3 id="pharm-name">Local Pharmacy (CVS / Walgreens / Independent)</h3>
+          <p id="pharm-desc">Best for: Prescription refills, flu shots, and basic over-the-counter questions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Checklist -->
+    <section>
+      <h2 id="check-title">Appointment Prep Checklist</h2>
+      <p id="check-sub" style="color: var(--muted); font-size: 0.95rem;">Check off items as you pack for your doctor's visit:</p>
+      <ul class="checklist" id="checklist-items">
+        <li><label><input type="checkbox" /> <span data-en="Photo ID (Driver's License or State ID)" data-zh="带照片的身份证件（驾照或州身份证）">Photo ID (Driver's License or State ID)</span></label></li>
+        <li><label><input type="checkbox" /> <span data-en="Health Insurance Card (front and back)" data-zh="医疗保险卡（正反面）">Health Insurance Card (front and back)</span></label></li>
+        <li><label><input type="checkbox" /> <span data-en="List of current medications and doses" data-zh="目前服用的药物及剂量清单">List of current medications and doses</span></label></li>
+        <li><label><input type="checkbox" /> <span data-en="List of allergies (food or medicine)" data-zh="过敏史清单（食物或药物）">List of allergies (food or medicine)</span></label></li>
+        <li><label><input type="checkbox" /> <span data-en="Notebook or phone to write down doctor's instructions" data-zh="用于记录医嘱的笔记本或手机">Notebook or phone to write down doctor's instructions</span></label></li>
+      </ul>
+    </section>
+
+    <!-- Section 3: Doctor Visit Phrasebook -->
+    <section>
+      <h2 id="phrase-title">Helpful Questions to Ask the Doctor</h2>
+      <div class="phrase-list">
+        <div class="phrase-item">
+          <div class="phrase-en">Could I please have a Mandarin medical interpreter?</div>
+          <div class="phrase-zh">请问可以提供免费的中文医疗翻译吗？</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-en">Can you please write down the instructions for me?</div>
+          <div class="phrase-zh">您可以把这些说明写下来给我吗？</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-en">What are the common side effects of this medication?</div>
+          <div class="phrase-zh">这种药常见的副作用有哪些？</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-en">Should I take this medicine with food or on an empty stomach?</div>
+          <div class="phrase-zh">这个药应该饭后吃还是空腹吃？</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-en">When should I come back for a follow-up visit?</div>
+          <div class="phrase-zh">我应该什么时候回来复诊？</div>
+        </div>
+      </div>
+      <button class="print-btn" id="print-btn" onclick="window.print()">Print This Guide</button>
+    </section>
+  </main>
+
+  <footer id="footer-text">
+    Built as a community health literacy project in West Windsor, NJ.
+  </footer>
+
+  <script>
+    let currentLang = "en";
+
+    const translations = {
+      en: {
+        btn: "中文",
+        siteTitle: "Local Health Navigator",
+        disclaimer: "<strong>Note:</strong> This site is a student-built community guide for general navigation only. It is not medical advice. In a life-threatening emergency, always call <strong>911</strong>.",
+        dirTitle: "Where to Go for Care (West Windsor / Princeton)",
+        badgeEr: "Emergency Room (ER)",
+        erDesc: "Best for: Severe chest pain, trouble breathing, major injuries, or stroke symptoms. Open 24/7.",
+        badgeUrgent: "Urgent Care",
+        urgentName: "Local Urgent Care Clinic (Add Verified Clinic)",
+        urgentDesc: "Best for: Fever, minor cuts, ear infections, or sprains when your regular doctor is closed.",
+        urgentAddr: "<strong>Tip:</strong> Verify address & hours before posting live.",
+        badgePharm: "Pharmacy",
+        pharmName: "Local Pharmacy (CVS / Walgreens / Independent)",
+        pharmDesc: "Best for: Prescription refills, flu shots, and basic over-the-counter questions.",
+        checkTitle: "Appointment Prep Checklist",
+        checkSub: "Check off items as you pack for your doctor's visit:",
+        phraseTitle: "Helpful Questions to Ask the Doctor",
+        printBtn: "Print This Guide",
+        footer: "Built as a community health literacy project in West Windsor, NJ."
+      },
+      zh: {
+        btn: "English",
+        siteTitle: "本地医疗指南",
+        disclaimer: "<strong>提示：</strong>本网站为学生制作的社区信息指南，仅供一般参考，不构成医疗建议。如遇危及生命的紧急情况，请立即拨打 <strong>911</strong>。",
+        dirTitle: "就医去哪里（西温莎 / 普林斯顿地区）",
+        badgeEr: "急诊室 (ER)",
+        erDesc: "适用于：严重胸痛、呼吸困难、重伤或中风症状。24小时开放。",
+        badgeUrgent: "紧急护理诊所 (Urgent Care)",
+        urgentName: "本地紧急护理诊所（请填入已核实地址）",
+        urgentDesc: "适用于：发烧、轻微割伤、耳部感染或扭伤（当家庭医生休诊时）。",
+        urgentAddr: "<strong>提示：</strong>正式发布前请核实诊所地址与营业时间。",
+        badgePharm: "药房 (Pharmacy)",
+        pharmName: "本地药房（CVS / Walgreens / 独立药房）",
+        pharmDesc: "适用于：续配处方药、接种流感疫苗及咨询非处方药。",
+        checkTitle: "就诊前准备清单",
+        checkSub: "出门看医生前，您可以勾选已准备好的物品：",
+        phraseTitle: "看医生时的实用提问",
+        printBtn: "打印本指南",
+        footer: "新泽西州西温莎市社区健康信息公益项目。"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === "en" ? "zh" : "en";
+      const t = translations[currentLang];
+
+      document.getElementById("lang-toggle").textContent = t.btn;
+      document.getElementById("site-title").textContent = t.siteTitle;
+      document.getElementById("disclaimer-text").innerHTML = t.disclaimer;
+      document.getElementById("dir-title").textContent = t.dirTitle;
+      document.getElementById("badge-er").textContent = t.badgeEr;
+      document.getElementById("er-desc").textContent = t.erDesc;
+      document.getElementById("badge-urgent").textContent = t.badgeUrgent;
+      document.getElementById("urgent-name").textContent = t.urgentName;
+      document.getElementById("urgent-desc").textContent = t.urgentDesc;
+      document.getElementById("urgent-addr").innerHTML = t.urgentAddr;
+      document.getElementById("badge-pharm").textContent = t.badgePharm;
+      document.getElementById("pharm-name").textContent = t.pharmName;
+      document.getElementById("pharm-desc").textContent = t.pharmDesc;
+      document.getElementById("check-title").textContent = t.checkTitle;
+      document.getElementById("check-sub").textContent = t.checkSub;
+      document.getElementById("phrase-title").textContent = t.phraseTitle;
+      document.getElementById("print-btn").textContent = t.printBtn;
+      document.getElementById("footer-text").textContent = t.footer;
+
+      document.querySelectorAll("#checklist-items span").forEach(span => {
+        span.textContent = span.getAttribute(`data-${currentLang}`);
+      });
+    }
+  </script>
+</body>
+</html>
